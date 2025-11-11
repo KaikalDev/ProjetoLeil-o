@@ -1,13 +1,20 @@
 import { AnimatePresence, useAnimation } from 'framer-motion'
 import * as S from './styles'
-import { useEffect, useState } from 'react'
-import png from '../../image/pngtree-red-ferrari-car-png-image_11736836.png'
+import { useEffect } from 'react'
 
-const LootBox = () => {
-  const [aberta, setAberta] = useState(false)
+interface Item {
+  id: number
+  img: string
+  nome: string
+  valorBase: number
+}
 
-  const abrirCaixa = () => setAberta(true)
+interface LootBoxProps {
+  iten: Item
+  aberta?: boolean
+}
 
+const LootBox = ({ iten, aberta = false }: LootBoxProps) => {
   const controls = useAnimation()
 
   useEffect(() => {
@@ -29,6 +36,9 @@ const LootBox = () => {
         })
       }
       startAnimation()
+    } else {
+      // reset visual quando fechada
+      controls.start({ opacity: 0, y: 0, scale: 1 })
     }
   }, [aberta, controls])
 
@@ -40,8 +50,9 @@ const LootBox = () => {
             <S.Item
               animate={controls}
               initial={{ y: 30, opacity: 0, scale: 0 }}
+              key="item"
             >
-              <img src={png} alt="" />
+              <img src={iten.img} alt={iten.nome} />
             </S.Item>
           )}
         </AnimatePresence>

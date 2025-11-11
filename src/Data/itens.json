@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "img": "",
+    "nome": "Espada de Ouro",
+    "valorBase": 200000
+  },
+  {
+    "id": 2,
+    "img": "",
+    "nome": "Armadura Épica",
+    "valorBase": 500000
+  },
+  {
+    "id": 3,
+    "img": "",
+    "nome": "Poção Lendária",
+    "valorBase": 100000
+  }
+]
