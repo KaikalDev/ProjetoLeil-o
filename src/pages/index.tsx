@@ -4,6 +4,7 @@ import { LeilaoContainer } from './styles'
 import { useEffect, useState } from 'react'
 import { io } from 'socket.io-client'
 import Login from '../components/Login'
+import Msg from '../components/msg'
 
 const socket = io('http://localhost:4000')
 
@@ -33,25 +34,31 @@ const Leilao = () => {
   const [usuario, setUsuario] = useState<Usuario | undefined>()
   const [itemAtual, setItemAtual] = useState<Item | null>(null)
   const [tempoRestante, setTempoRestante] = useState<number>(0)
-  const [erroMsg, setErroMsg] = useState<string | null>(null)
+  const [msg, setMsg] = useState<{
+    type: 'erro' | 'vencedor'
+    text: string
+  } | null>(null)
   const [lootBoxAberta, setLootBoxAberta] = useState<boolean>(false)
 
   useEffect(() => {
-    socket.on('lancesAtuais', (dados: Lance[]) => setLances(dados))
+    socket.on('lancesAtuais', (dados: Lance[]) =>
+      setLances([...dados].sort((a, b) => b.valor - a.valor))
+    )
     socket.on('novoItem', (novoItem: Item) => {
       setItemAtual(novoItem)
       setLances([])
-      setErroMsg(null)
+      setMsg(null)
       setLootBoxAberta(false)
     })
 
-    // recebe atualizações de lance (um lance novo)
     socket.on('atualizarLance', (novo: Lance) => {
-      setLances((prev) => [...prev, novo])
-      setErroMsg(null)
+      setLances((prev) => {
+        const atualizados = [...prev, novo]
+        return atualizados.sort((a, b) => b.valor - a.valor)
+      })
+      setMsg(null)
     })
 
-    // servidor envia o tempo restante a cada segundo (recomendado)
     socket.on('tempoRestante', (segundos: number) => setTempoRestante(segundos))
 
     socket.on('atualizarSaldo', (novoSaldo) =>
@@ -61,32 +68,33 @@ const Leilao = () => {
       setUsuario((prev) => (prev ? { ...prev, lootBox } : prev))
     )
 
-    // evento específico de vencedor: servidor deve emitir 'vencedor' com {nome, item}
     socket.on(
       'vencedor',
       (data: { nome: string; item: Item; valor: number }) => {
         if (!usuario) return
 
         if (data.nome === usuario.nome) {
-          setErroMsg('🏆 Você venceu! Abrindo sua caixa...')
+          setMsg({
+            type: 'vencedor',
+            text: `🏆 Você venceu! Abrindo sua caixa... e ganhou:  ${data.item.nome}!`
+          })
           // delay pra abrir a loot box
           setTimeout(() => {
             setLootBoxAberta(true)
-            setErroMsg(null)
+            setMsg(null)
           }, 2000)
         } else {
-          setErroMsg(`🏁 ${data.nome} venceu ${data.item.nome}!`)
+          setMsg({
+            type: 'vencedor',
+            text: `🏁 ${data.nome} venceu, e ganhou:  ${data.item.nome}!`
+          })
           setLootBoxAberta(false)
         }
-
-        alert(
-          `🏆 ${data.nome} venceu ${data.item.nome} por ${toBRL(data.valor)}`
-        )
       }
     )
 
     socket.on('erro', (msg: string) => {
-      setErroMsg(msg)
+      setMsg({ type: 'erro', text: msg })
     })
 
     return () => {
@@ -102,21 +110,27 @@ const Leilao = () => {
   }, [usuario])
 
   const enviarLance = () => {
-    setErroMsg(null)
+    setMsg(null)
     if (!usuario || !itemAtual) return
 
     const maiorLance =
       lances.length > 0 ? Math.max(...lances.map((l) => l.valor)) : 0
-    // valor mínimo: maior entre valorBase e maiorLance
-    const valorMinimo = Math.max(itemAtual.valorBase, maiorLance)
+
+    const valorMinimo = Math.max(100, maiorLance)
 
     if (valor <= valorMinimo) {
-      setErroMsg(`Lance inválido: deve ser maior que ${toBRL(valorMinimo)}.`)
+      setMsg({
+        type: 'erro',
+        text: `Lance inválido: deve ser maior que ${toBRL(valorMinimo)}.`
+      })
       return
     }
 
     if (usuario.qtdConta < valor) {
-      setErroMsg('Saldo insuficiente para esse lance.')
+      setMsg({
+        type: 'erro',
+        text: 'Saldo insuficiente para esse lance.'
+      })
       return
     }
 
@@ -143,9 +157,9 @@ const Leilao = () => {
         {itemAtual ? (
           <>
             <LootBox iten={itemAtual} aberta={lootBoxAberta} />
-            <h3 style={{ marginTop: 8 }}>
+            {/* <h3 style={{ marginTop: 8 }}>
               Valor inicial: {toBRL(itemAtual.valorExibido)}
-            </h3>
+            </h3> */}
           </>
         ) : (
           <p>Carregando item...</p>
@@ -180,8 +194,8 @@ const Leilao = () => {
             <InputDinheiro value={valor} onChange={setValor} />
             <button onClick={enviarLance}>Confirmar</button>
           </div>
-          {erroMsg && (
-            <p style={{ color: 'crimson', marginTop: 6 }}>{erroMsg}</p>
+          {msg && (
+            <Msg msg={msg.text} type={msg.type} onClose={() => setMsg(null)} />
           )}
         </div>
       </div>

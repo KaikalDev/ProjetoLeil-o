@@ -1,20 +1,20 @@
 [
   {
     "id": 1,
-    "img": "",
-    "nome": "Espada de Ouro",
-    "valorBase": 200000
+    "img": "https://cdn.awsli.com.br/2500x2500/2697/2697177/produto/366576725/af5834428b591f9505e720c8c4b97d70-nt49b2a83k.png",
+    "nome": "Funko Pop Naruto",
+    "valorBase": 150.00
   },
   {
     "id": 2,
-    "img": "",
-    "nome": "Armadura Épica",
-    "valorBase": 500000
+    "img": "https://www.oderco.com.br/media/catalog/product/cache/7172e5911ed93d766f41a57ffdd50876/3/1/313794_3-17598641041468298.png",
+    "nome": "Geforce Rtx 5060 Ti",
+    "valorBase": 2200.00
   },
   {
     "id": 3,
-    "img": "",
-    "nome": "Poção Lendária",
-    "valorBase": 100000
+    "img": "https://cdn.awsli.com.br/2500x2500/1953/1953139/produto/353418452/0804f3e5a6919b5011ad1265bc164c40-7byxga2b66.png",
+    "nome": "garrafa stanley",
+    "valorBase": 100
   }
 ]

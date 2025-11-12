@@ -16,7 +16,6 @@ let segundosRestantes = 20
 let itemAtual = null
 let lances = []
 let usuarios = {}
-let vencedorAtual = null
 
 // ======== CARREGAR ITENS ========
 const itens = JSON.parse(fs.readFileSync('./src/Data/itens.json', 'utf8'))
@@ -124,7 +123,7 @@ io.on('connection', (socket) => {
     }
 
     const lanceAtual = lances[lances.length - 1]
-    const maiorLance = lanceAtual ? lanceAtual.valor : itemAtual.valorBase
+    const maiorLance = lanceAtual ? lanceAtual.valor : 100
 
     if (valor <= maiorLance) {
       socket.emit('erro', `Lance inválido: deve ser maior que ${maiorLance}.`)
