@@ -21,7 +21,7 @@ const Login = ({ onSubmit }: props) => {
         </div>
         <button
           type="button"
-          onClick={() => onSubmit({ nome, qtdConta: 2000000 })}
+          onClick={() => onSubmit({ nome, qtdConta: 3000 })}
         >
           Entrar
         </button>

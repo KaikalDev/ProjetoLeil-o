@@ -1,3 +1,4 @@
+import Logo from './components/Logo'
 import Leilao from './pages'
 import GlobalStyles from './styles'
 
@@ -6,6 +7,7 @@ function App() {
     <>
       <GlobalStyles />
       <Leilao />
+      <Logo />
     </>
   )
 }
